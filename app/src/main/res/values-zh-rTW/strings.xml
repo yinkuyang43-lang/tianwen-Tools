@@ -1,0 +1,128 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="home_sample_notification">欢迎使用天问澎湃工具箱</string>
+    <string name="home_device_model">裝置型號</string>
+    <string name="home_android_version">Android 版本</string>
+    <string name="home_learn_more_title">了解 %1$s</string>
+    <string name="home_learn_more_summary">點擊查看專案與使用文件</string>
+    <string name="about_source_link">在%1$s 上檢視原始碼</string>
+    <string name="permission_section">權限</string>
+    <string name="permission_ready">核心權限已就緒，可正常使用相關功能。</string>
+    <string name="permission_missing">請先授予缺少的權限。</string>
+    <string name="permission_storage">儲存空間存取</string>
+    <string name="permission_notification">通知</string>
+    <string name="permission_microphone">麥克風</string>
+    <string name="permission_battery">電池最佳化白名單</string>
+    <string name="permission_overlay">顯示於其他應用程式上層</string>
+    <string name="permission_granted">已授權</string>
+    <string name="permission_required">必要</string>
+    <string name="permission_optional">選用</string>
+    <string name="permission_grant_action">前往授權</string>
+    <string name="permission_status_ready_title">授權已完成</string>
+    <string name="permission_status_missing_title">尚未完成授權</string>
+    <string name="home">首頁</string>
+    <string name="settings">設定</string>
+    <string name="about">關於</string>
+    <string name="permission_shizuku">使用Shizuku</string>
+    <string name="send_log">傳送日誌</string>
+    <string name="settings_check_update">檢查更新</string>
+    <string name="settings_check_update_summary">開啟本應用程式時，自動檢查更新</string>
+    <string name="new_version_available">版本 %1$s 現已開放下載，點選開始更新。</string>
+    <string name="update_changelog">更新說明</string>
+    <string name="update">更新</string>
+    <string name="save_log">儲存日誌</string>
+    <string name="confirm">確認</string>
+    <string name="search">搜尋</string>
+    <string name="clear_search">清除搜尋內容</string>
+    <string name="log_saved">已儲存運作日誌</string>
+    <string name="processing">處理中…</string>
+    <string name="markdown_load_failed">無法顯示此內容，請關閉後重新開啟再試。</string>
+    <string name="markdown_commit_suggestion">提交</string>
+    <string name="settings_theme">主題</string>
+    <string name="settings_theme_mode_system">跟隨系統</string>
+    <string name="settings_theme_mode_light">淺色</string>
+    <string name="settings_theme_mode_dark">深色</string>
+    <string name="settings_theme_summary">選擇應用的主題模式。</string>
+    <string name="settings_enable_predictive_back">預測式返回手勢</string>
+    <string name="settings_enable_predictive_back_summary">啟用預測式返回手勢支援。</string>
+    <string name="settings_monet">啟用 Monet 配色</string>
+    <string name="settings_key_color">主題色</string>
+    <string name="settings_key_color_default">預設</string>
+    <string name="settings_ui_mode">介面風格</string>
+    <string name="settings_ui_mode_summary">選擇應用程式的介面風格。</string>
+    <string name="settings_page_scale">介面縮放</string>
+    <string name="settings_page_scale_summary">調整全域顯示比例。</string>
+    <string name="settings_color_spec">色彩規範</string>
+    <string name="settings_color_style">色彩風格</string>
+    <string name="color_blue">藍色</string>
+    <string name="color_red">紅色</string>
+    <string name="color_green">綠色</string>
+    <string name="color_purple">紫色</string>
+    <string name="color_orange">橘色</string>
+    <string name="color_teal">藍綠色</string>
+    <string name="color_pink">粉紅色</string>
+    <string name="color_brown">棕色</string>
+    <string name="color_deep_purple">深紫色</string>
+    <string name="color_indigo">靛藍色</string>
+    <string name="color_cyan">青色</string>
+    <string name="color_yellow">黃色</string>
+    <string name="color_amber">琥珀色</string>
+    <string name="color_blue_grey">藍灰色</string>
+    <string name="color_sakura">櫻花色</string>
+    <string name="settings_enable_blur">模糊</string>
+    <string name="settings_enable_blur_summary">啟用頂部列與底部列的模糊效果。</string>
+    <string name="settings_floating_bottom_bar">懸浮底部列</string>
+    <string name="settings_floating_bottom_bar_summary">使用 Apple 風格的懸浮底部列。</string>
+    <string name="settings_enable_glass">液態玻璃</string>
+    <string name="settings_enable_glass_summary">為懸浮底部列啟用液態玻璃效果。</string>
+    <string name="nav_rail_expand">展開側邊導覽列</string>
+    <string name="nav_rail_collapse">收合側邊導覽列</string>
+    <string name='settings_enable_swipe_dismiss'>橫移返回手勢</string>
+    <string name='settings_enable_swipe_dismiss_summary'>從螢幕邊緣橫移返回上一頁</string>
+    <string name='settings_pager_gesture_mode'>頁面切換手勢</string>
+    <string name='settings_pager_gesture_native'>預設</string>
+    <string name='settings_pager_gesture_cross_axis'>跨軸攔截</string>
+    <string name='settings_pager_gesture_ios_like'>iOS 風格</string>
+<string name="permission_superuser">超级管理员</string>
+<string name="permission_root">Root 权限</string>
+<string name="permission_root_summary">最高级别的系统控制权限（可选）</string>
+<!-- 功能區 -->
+<string name="test">功能區</string>
+
+<string name="test_action_1">隱私優化與系統淨化</string>
+<string name="test_action_1_summary">凍結電信商預裝應用，拒絕傳感器權限，清理第三方自啟動。</string>
+
+<string name="test_action_2">全域高刷解鎖 (120/144Hz)</string>
+<string name="test_action_2_summary">警告：144Hz需硬體支援，否則可能黑屏。部分應用（如影片、地圖）依然會鎖60Hz，無法強制全域生效，且耗電增加。</string>
+
+<string name="test_action_3">開啟小墓碑 (深度凍結)</string>
+<string name="test_action_3_summary">提示：凍結後台可省電，但會導致微信/QQ等應用斷網休眠。請務必去系統電池設定中將通訊軟體設為「無限制」！</string>
+
+<string name="test_action_4">一鍵電競底層調優</string>
+<string name="test_action_4_summary">警告：強行修改系統底層合成與觸控，僅限澎湃/MIUI。部分機型可能出現畫面撕裂或異常發熱，部分屬性可能需重啟生效。</string>
+
+<string name="test_action_5">長按觸控優化</string>
+<string name="test_action_5_summary">提示：長按回應從 400ms 延長至 450ms。適合 FPS 遊戲壓槍，但日常桌面解除安裝應用會略顯遲鈍。</string>
+
+<string name="test_action_6">極限後台回收優化</string>
+<string name="test_action_6_summary">警告：記憶體使用率超過72%時，會無差別強殺所有後台第三方應用！微信/QQ會休眠，僅建議在打遊戲時開啟。</string>
+
+<string name="test_action_7">臨時垃圾深度清理</string>
+<string name="test_action_7_summary">清理 /data/local/tmp 等系統臨時目錄下殘留的日誌和垃圾檔案，釋放儲存空間。點擊執行並自動關閉。</string>
+
+<string name="test_action_8">USAP 記憶體加速</string>
+<string name="test_action_8_summary">根據您的物理記憶體大小（如 8G/12G/16G），自動分配系統空進程池，大幅提升應用冷啟動速度，澎湃必開。</string>
+
+<string name="test_action_9">底層幀同步調優</string>
+<string name="test_action_9_summary">警告：強制修改 SurfaceFlinger 的 VSYNC 相位與渲染時長。部分機型可能引發畫面撕裂，如遇卡頓請立即關閉。</string>
+
+<string name="test_action_10">原生性能模式入口</string>
+<string name="test_action_10_summary">一鍵跳轉到系統原生的「電池與效能」設定頁面。點擊即跳轉。</string>
+
+<string name="test_action_11">Xyv 遊戲溫控調優</string>
+<string name="test_action_11_summary">開啟後切換為系統遊戲/極致效能模式，解除部分 CPU 限制；關閉後恢復平衡模式。注意：會增加發熱與耗電。</string>
+
+<string name="test_button_summary_enabled">點擊執行功能</string>
+<string name="test_button_summary_disabled">需要先在首頁完成授權</string>
+<string name="integration">集成区</string>
+</resources>

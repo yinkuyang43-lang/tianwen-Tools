@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- ① 外空心圆环：淡蓝，evenOdd 挖空内圆 -->
+    <path
+        android:fillColor="#7EB8FF"
+        android:fillType="evenOdd"
+        android:pathData="M54,20 A34,34 0 1,0 54,88 A34,34 0 1,0 54,20 Z
+                          M54,27 A27,27 0 1,0 54,81 A27,27 0 1,0 54,27 Z"/>
+
+    <!-- ② 内实心圆：淡青，R=22 -->
+    <path
+        android:fillColor="#A8E6E0"
+        android:pathData="M54,32 A22,22 0 1,0 54,76 A22,22 0 1,0 54,32 Z"/>
+
+    <!-- ③ 扳手手柄：中蓝，斜 45°，从实心圆内连到头部内圈 -->
+    <path
+        android:fillColor="#4A90E2"
+        android:pathData="M58.59,61.41 L61.41,58.59 L67.29,64.47 L64.47,67.29 Z"/>
+
+    <!-- ④ 扳手头部 C 形环：中蓝，中心 (68,68)，外 R=6 内 R=3，开口朝右下 45° -->
+    <path
+        android:fillColor="#4A90E2"
+        android:pathData="M73.80,69.55 A6,6 0 1,0 69.55,73.80 L68.78,70.90 A3,3 0 1,1 70.90,68.78 Z"/>
+
+    <!-- ⑤ TW 字母：深色，左上 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1F1F24"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M37.5,40.5 L43.5,40.5
+                          M40.5,40.5 L40.5,45
+                          M44,40.5 L44.8,45 L45.5,42.8 L46.2,45 L47,40.5"/>
+</vector>
