@@ -160,7 +160,7 @@ fun ProcessManagerScreen(
             onAction = { action ->
                 isProcessing = true
                 scope.launch {
-                    val success = manager.manageProcess(selectedProcess!!.pid, action)
+                    val success = manager.manageProcess(selectedProcess!!.packageName, selectedProcess!!.pid, action)
                     isProcessing = false
                     if (success) {
                         Toast.makeText(context, "操作成功", Toast.LENGTH_SHORT).show()

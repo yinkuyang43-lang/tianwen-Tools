@@ -63,6 +63,7 @@ android {
         generateLocaleConfig = true
         // Keep unfinished translations in source without advertising or shipping them.
         localeFilters += listOf("en", "zh-rCN", "zh-rTW", "zh-rHK")
+        noCompress += "kernel_engine"
     }
     compileSdk {
         version =

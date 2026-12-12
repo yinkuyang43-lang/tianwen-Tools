@@ -29,83 +29,110 @@ class IntegrationManager(private val context: Context) {
     var lastError: String? = null
         private set
 
-    private fun shizukuReady(): Boolean = try {
+    private fun isShizukuReady(): Boolean = try {
         Shizuku.pingBinder() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
     } catch (e: Throwable) { false }
 
-    private fun shizukuProcess(cmd: String): Process? = try {
-        val m = Shizuku::class.java.getDeclaredMethod("newProcess", Array<String>::class.java, Array<String>::class.java, String::class.java)
-        m.isAccessible = true
-        m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
-    } catch (e: Throwable) { null }
+    private fun isRootReady(): Boolean {
+        return try {
+            val p = Runtime.getRuntime().exec(arrayOf("su", "-c", "id"))
+            val out = p.inputStream.bufferedReader().use { it.readText() }
+            p.waitFor()
+            out.contains("uid=0")
+        } catch (e: Exception) {
+            false
+        }
+    }
 
-    private fun runCmd(cmd: String): String {
+    private fun runRootCmd(cmd: String): String {
         lastError = null
-        if (shizukuReady()) {
-            val p = shizukuProcess(cmd)
-            if (p != null) {
-                try {
-                    val out = p.inputStream.bufferedReader().use { it.readText() }
-                    val err = p.errorStream.bufferedReader().use { it.readText() }
-                    if (p.waitFor() == 0) return out
-                    lastError = "Shizuku: ${err.take(100)}"
-                } catch (e: Throwable) { lastError = e.message }
-            }
+        if (!isRootReady()) {
+            lastError = "未获取 Root 权限"
+            return ""
         }
         return try {
             val p = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
             val out = p.inputStream.bufferedReader().use { it.readText() }
             val err = p.errorStream.bufferedReader().use { it.readText() }
             if (p.waitFor() == 0) out else {
-                lastError = "Root: ${err.take(100)}"
+                lastError = "Root 执行失败: ${err.take(100)}"
                 ""
             }
         } catch (e: Throwable) {
-            lastError = e.message
+            lastError = "Root 异常: ${e.message}"
             ""
         }
     }
 
-    private fun runCmdOk(cmd: String): Boolean {
+    private fun runShizukuCmd(cmd: String): String {
         lastError = null
-        runCmd(cmd)
-        return lastError == null
+        if (!isShizukuReady()) {
+            lastError = "未获取 Shizuku 权限或服务未启动"
+            return ""
+        }
+        return try {
+            val m = Shizuku::class.java.getDeclaredMethod(
+                "newProcess",
+                Array<String>::class.java,
+                Array<String>::class.java,
+                String::class.java
+            )
+            m.isAccessible = true
+            val p = m.invoke(null, arrayOf("sh", "-c", cmd), null, null) as? Process
+            
+            if (p != null) {
+                val out = p.inputStream.bufferedReader().use { it.readText() }
+                val err = p.errorStream.bufferedReader().use { it.readText() }
+                if (p.waitFor() == 0) out else {
+                    lastError = "Shizuku 执行失败: ${err.take(100)}"
+                    ""
+                }
+            } else {
+                lastError = "Shizuku 无法创建进程"
+                ""
+            }
+        } catch (e: Throwable) {
+            lastError = "Shizuku 异常: ${e.message}"
+            ""
+        }
     }
 
-    // ======== 核心修复：使用 Shell 命令绕过包可见性限制 ========
+    private fun runCmd(cmd: String): String {
+        if (isShizukuReady()) {
+            val out = runShizukuCmd(cmd)
+            if (lastError == null) return out
+        }
+        if (isRootReady()) {
+            val out = runRootCmd(cmd)
+            if (lastError == null) return out
+        }
+        return ""
+    }
+
+    // ✅ 修复：完全摒弃 Shell 命令，改用原生 PackageManager，100% 稳定获取全量应用
     suspend fun loadApps(includeSystem: Boolean): List<AppInfo> = withContext(Dispatchers.IO) {
         val pm = context.packageManager
         val list = mutableListOf<AppInfo>()
         
-        // -3 代表只获取第三方应用，-s 代表只获取系统应用
-        val cmd = if (includeSystem) "pm list packages -s" else "pm list packages -3"
-        val output = runCmd(cmd)
+        val installedApps = pm.getInstalledApplications(0)
         
-        val packageNames = output.lines()
-            .map { it.removePrefix("package:") }
-            .filter { it.isNotBlank() }
+        for (appInfo in installedApps) {
+            val pkgName = appInfo.packageName
+            if (pkgName == context.packageName) continue // 排除自己
+            
+            val isSystem = (appInfo.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
+            
+            // 如果 includeSystem 为 false (仅第三方)，且当前是系统应用，则跳过
+            if (!includeSystem && isSystem) continue
 
-        for (pkgName in packageNames) {
-            if (pkgName == context.packageName) continue
-            try {
-                // 拿到包名后，再通过 PackageManager 获取具体信息
-                val appInfo = pm.getApplicationInfo(pkgName, 0)
-                val isSystem = (appInfo.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
-                
-                // 如果是获取第三方(includeSystem=false)，跳过被误判的系统应用
-                if (!includeSystem && isSystem) continue
-
-                list.add(
-                    AppInfo(
-                        packageName = pkgName,
-                        appName = pm.getApplicationLabel(appInfo).toString(),
-                        isSystem = isSystem,
-                        uid = appInfo.uid
-                    )
+            list.add(
+                AppInfo(
+                    packageName = pkgName,
+                    appName = pm.getApplicationLabel(appInfo).toString(),
+                    isSystem = isSystem,
+                    uid = appInfo.uid
                 )
-            } catch (e: Exception) {
-                // 极少数系统底层组件无法获取 Label，忽略
-            }
+            )
         }
         list.distinctBy { it.packageName }.sortedBy { it.appName }
     }
@@ -147,7 +174,8 @@ class IntegrationManager(private val context: Context) {
             "省电" -> "restricted"
             else -> "working_set"
         }
-        runCmdOk("am set-standby-bucket $packageName $bucket\ncmd appops set $packageName RUN_IN_BACKGROUND allow")
+        runCmd("am set-standby-bucket $packageName $bucket\ncmd appops set $packageName RUN_IN_BACKGROUND allow")
+        lastError == null
     }
 
     suspend fun setAppState(packageName: String, state: String): Boolean = withContext(Dispatchers.IO) {
@@ -158,7 +186,8 @@ class IntegrationManager(private val context: Context) {
             "取消隐藏" -> "pm unhide $packageName"
             else -> return@withContext false
         }
-        runCmdOk(cmd)
+        runCmd(cmd)
+        lastError == null
     }
 
     suspend fun compileApp(packageName: String, mode: String): Boolean = withContext(Dispatchers.IO) {
@@ -170,7 +199,8 @@ class IntegrationManager(private val context: Context) {
             "重置编译" -> "cmd package compile --reset $packageName"
             else -> return@withContext false
         }
-        runCmdOk(cmd)
+        runCmd(cmd)
+        lastError == null
     }
 
     suspend fun setNetworkPolicy(app: AppInfo, enabled: Boolean): Boolean = withContext(Dispatchers.IO) {
@@ -179,18 +209,54 @@ class IntegrationManager(private val context: Context) {
         } else {
             "cmd appops set ${app.packageName} INTERNET ignore\ncmd netpolicy add restrict-background-whitelist ${app.uid}"
         }
-        runCmdOk(cmd)
+        runCmd(cmd)
+        lastError == null
     }
 
-    suspend fun manageProcess(pid: String, action: String): Boolean = withContext(Dispatchers.IO) {
-        val cmd = when (action) {
-            "杀掉进程" -> "kill -9 $pid"
-            "限制内存" -> "echo 1000 > /proc/$pid/oom_score_adj"
-            "提升优先级" -> "renice -n -15 -p $pid"
-            "暂停进程" -> "kill -STOP $pid"
-            "恢复进程" -> "kill -CONT $pid"
+    suspend fun manageProcess(packageName: String, pid: String, action: String): Boolean = withContext(Dispatchers.IO) {
+        val cmd: String
+        var requireRoot = false
+
+        when (action) {
+            "杀掉进程" -> {
+                cmd = "am force-stop $packageName"
+            }
+            "限制内存" -> {
+                cmd = "echo 1000 > /proc/$pid/oom_score_adj"
+                requireRoot = true
+            }
+            "提升优先级" -> {
+                cmd = "renice -n -15 -p $pid"
+                requireRoot = true
+            }
+            "暂停进程" -> {
+                cmd = "kill -STOP $pid"
+                requireRoot = true
+            }
+            "恢复进程" -> {
+                cmd = "kill -CONT $pid"
+                requireRoot = true
+            }
             else -> return@withContext false
         }
-        runCmdOk(cmd)
+
+        if (requireRoot) {
+            if (!isRootReady()) {
+                lastError = "该操作需要 Root 权限，Shizuku 无法完成"
+                return@withContext false
+            }
+            runRootCmd(cmd)
+        } else {
+            if (isShizukuReady()) {
+                runShizukuCmd(cmd)
+            } else if (isRootReady()) {
+                runRootCmd(cmd)
+            } else {
+                lastError = "需要 Shizuku 或 Root 权限"
+                return@withContext false
+            }
+        }
+
+        return@withContext lastError == null
     }
 }
